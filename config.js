@@ -6,5 +6,7 @@
 window.SPACES_CONFIG = {
   waitlistEndpoint: '',
   enquiryEndpoint: '',
-  whatsapp: '2349139400007'
+  whatsapp: '2349139400007',
+  /* true = count visits with Vercel Web Analytics (no cookies). Turn it on in the Vercel project's Analytics tab too. */
+  analytics: true
 };

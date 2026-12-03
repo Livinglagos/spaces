@@ -311,13 +311,23 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   }});
 
   /* generic reveals */
-  $$('.split').forEach(el => {
-    if (el.closest('.hero')) return;
-    gsap.from(split(el), {yPercent: 115, duration: 1.3, stagger: 0.06, ease: 'expo.out', scrollTrigger: {trigger: el, start: 'top 86%'}});
-  });
+  /* page openers stay put: only the headline lines rise, everything else simply fades in place */
+  const INTRO = '.phead, .chero .chtx, .arthead, .nf, .wptx, .ahtx';
+  const runSplit = () => {
+    $$('.split').forEach(el => {
+      if (el.closest('.hero')) return;
+      const lines = split(el); el.style.visibility = 'visible';
+      if (el.closest(INTRO)) gsap.from(lines, {yPercent: 110, duration: 1.2, stagger: 0.07, ease: 'expo.out', delay: 0.1});
+      else gsap.from(lines, {yPercent: 115, duration: 1.3, stagger: 0.06, ease: 'expo.out', scrollTrigger: {trigger: el, start: 'top 86%'}});
+    });
+    ScrollTrigger.refresh();
+  };
+  /* split only once the real font is in, so line breaks never jump */
+  if (document.fonts && document.fonts.status !== 'loaded') { let done = false; const go = () => { if (!done) { done = true; runSplit(); } }; document.fonts.ready.then(go); setTimeout(go, 1500); } else runSplit();
   $$('.rv').forEach(el => {
     if (el.closest('.hero')) return;
-    gsap.from(el, {y: 44, autoAlpha: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%'}});
+    if (el.closest(INTRO)) gsap.fromTo(el, {autoAlpha: 0}, {autoAlpha: 1, duration: 0.9, delay: 0.3, ease: 'power2.out'});
+    else gsap.from(el, {y: 44, autoAlpha: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 90%'}});
   });
 
   /* manifesto */
@@ -643,13 +653,23 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   }));
   $$('.sarr').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const gl = a.parentNode.querySelector('.sgal'); gl.scrollBy({left: (a.classList.contains('r') ? 1 : -1) * gl.clientWidth, behavior: 'smooth'}); }));
   /* stays.html#lagos opens with that city selected */
-  if ($('.sfilter') && location.hash) { const fb = $('.sfilter button[data-f="' + location.hash.slice(1) + '"]'); if (fb) setTimeout(() => fb.click(), 50); }
+  const hashFilter = () => { if (!$('.sfilter') || !location.hash) return; const fb = $('.sfilter button[data-f="' + location.hash.slice(1) + '"]'); if (fb) setTimeout(() => fb.click(), 50); };
+  hashFilter(); window.addEventListener('hashchange', hashFilter);
   $$('.sgal-w').forEach(w => { const gl = w.querySelector('.sgal'), ds = w.querySelectorAll('.sdots i'); if (!gl || !ds.length) return; gl.addEventListener('scroll', () => { const k = Math.round(gl.scrollLeft / gl.clientWidth); ds.forEach((d, i) => d.classList.toggle('on', i === k)); }, {passive: true}); });
   /* about: manifesto words fill in */
   $$('.amtext').forEach(t => { t.innerHTML = t.textContent.split(' ').map(w => '<span class="aw">' + w + '</span>').join(' '); gsap.to(t.querySelectorAll('.aw'), {opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: {trigger: t, start: 'top 80%', end: 'bottom 45%', scrub: 0.6}}); });
   $$('.ahbg img, .ami1 img, .ami2 img, .chimg img').forEach(im => gsap.fromTo(im, {yPercent: -8}, {yPercent: 0, ease: 'none', scrollTrigger: {trigger: im.parentNode, start: 'top bottom', end: 'bottom top', scrub: true}}));
   $$('.ami1, .chimg, .tlimg, .alimg, .xcimg').forEach(f => gsap.from(f, {clipPath: 'inset(100% 0% 0% 0%)', duration: 1.4, ease: 'expo.out', scrollTrigger: {trigger: f, start: 'top 92%'}}));
-  if ($('.ahtx')) gsap.from('.ahtx > *', {y: 40, autoAlpha: 0, duration: 1.3, stagger: 0.1, ease: 'expo.out', delay: 0.15});
+  /* about approach: swap the sticky picture as each value reaches the middle */
+  $$('.st3').forEach(st => {
+    const imgs = $$('.st3fr img', st), items = $$('.st3i', st), num = $('.st3n', st), tot = items.length;
+    const set = i => { imgs.forEach((m, k) => m.classList.toggle('on', k === i)); items.forEach((m, k) => m.classList.toggle('on', k === i)); if (num) num.textContent = '0' + (i + 1) + ' / 0' + tot; };
+    items.forEach((it, i) => ScrollTrigger.create({trigger: it, start: () => innerWidth < 761 ? 'top 80%' : 'top 55%', end: () => innerWidth < 761 ? 'bottom 80%' : 'bottom 55%', onToggle: self => { if (self.isActive) set(i); }}));
+  });
+  $$('.xband img').forEach(im => gsap.fromTo(im, {yPercent: -5}, {yPercent: 5, ease: 'none', scrollTrigger: {trigger: im.parentNode, start: 'top bottom', end: 'bottom top', scrub: true}}));
+  /* privacy page: highlight the section you're reading in the side list */
+  $$('.lgsec').forEach(sec => ScrollTrigger.create({trigger: sec, start: 'top 40%', end: 'bottom 40%', onToggle: self => { if (self.isActive) $$('.lgtoc a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + sec.id)); }}));
+  if ($('.ahtx')) gsap.fromTo('.ahtx > *', {autoAlpha: 0}, {autoAlpha: 1, duration: 1.1, stagger: 0.12, ease: 'power2.out', delay: 0.1});
   /* swipe tracks: progress line + arrows */
   $$('.altrack').forEach(st => { const bar = st.parentNode.querySelector('.alprog i'); if (!bar) return; const upd = () => { const m = st.scrollWidth - st.clientWidth; bar.style.transform = 'scaleX(' + (m > 0 ? 0.12 + 0.88 * st.scrollLeft / m : 1) + ')'; }; st.addEventListener('scroll', upd, {passive: true}); upd(); });
   $$('.xa').forEach(a => a.addEventListener('click', () => { const tr = a.closest('.xtrack-w').querySelector('.xtrack'), c = tr.querySelector('.xcard'); tr.scrollBy({left: (a.classList.contains('r') ? 1 : -1) * (c.offsetWidth + 20), behavior: 'smooth'}); }));
@@ -657,6 +677,8 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   $$('.altrack, .xtrack').forEach(tr => { let d = false, sx = 0, sl = 0; tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; d = true; sx = e.clientX; sl = tr.scrollLeft; tr.style.scrollSnapType = 'none'; }); addEventListener('pointerup', () => { if (d) { d = false; tr.style.scrollSnapType = ''; } }); tr.addEventListener('pointermove', e => { if (d) tr.scrollLeft = sl - (e.clientX - sx); }); });
   $$('.xpan').forEach(a => a.addEventListener('click', e => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); const y = t.getBoundingClientRect().top + scrollY - 100; if (lenis) lenis.scrollTo(y); else scrollTo({top: y, behavior: 'smooth'}); }));
 
+  /* article: share on WhatsApp to a friend, with the page link once the site is live */
+  if (/^https?:$/.test(location.protocol)) $$('.sharewa').forEach(a => { a.href = 'https://wa.me/?text=' + encodeURIComponent(a.dataset.msg + ' ' + location.href.split('#')[0]); });
   /* article: copy link */
   $$('.copylink').forEach(b => b.addEventListener('click', () => { const done = () => { b.classList.add('ok'); b.textContent = 'Link copied'; }; if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done(); }));
   /* menu: tapping any link closes it */
@@ -680,3 +702,11 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 }
+
+/* visitor stats: Vercel Web Analytics (cookie-free). Only runs on the live site, never in local previews. */
+(() => {
+  const C = window.SPACES_CONFIG || {};
+  if (!C.analytics || !/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)) return;
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+})();
