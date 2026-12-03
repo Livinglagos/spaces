@@ -118,7 +118,7 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   const heroWords = heroN === '5' ? [] : split($('.hero h1'));
   if (heroWords.length) gsap.set(heroWords, {yPercent: 115, rotate: 3, filter: 'blur(6px)'});
   if ($('.hero .rv')) gsap.set('.hero .rv', {autoAlpha: 0, y: 26});
-  gsap.set(nav, {yPercent: -100, autoAlpha: 0});
+  if ($('#loader')) gsap.set(nav, {yPercent: -100, autoAlpha: 0}); else gsap.set(nav, {clearProps: 'all'});
   if (heroN === '3') gsap.set('.h3 .giant span', {yPercent: 105});
   if (heroN === '2') gsap.set('.h2 .arch', {clipPath: 'inset(100% 0% 0% 0%)'});
   if (heroN === '5') { frFit(); gsap.set('.frword span', {yPercent: 110, autoAlpha: 0}); }
@@ -149,7 +149,7 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
     }
     if (heroWords.length) tl.to(heroWords, {yPercent: 0, rotate: 0, filter: 'blur(0px)', duration: 1.6, stagger: 0.06, ease: 'expo.out', clearProps: 'filter'}, 0.3);
     if ($('.hero .rv')) tl.to('.hero .rv', {autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.09, ease: 'power3.out'}, 0.7);
-    tl.to(nav, {yPercent: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out'}, 0.6)
+    tl.to(nav, {yPercent: 0, autoAlpha: 1, duration: $('#loader') ? 1.1 : 0.01, ease: 'power3.out', clearProps: 'transform,opacity,visibility'}, $('#loader') ? 0.6 : 0)
       .add(() => { if (lenis) lenis.start(); if (heroN === '1') startSlides(); if (heroN === '2') startArch(); if (heroN === '4') startFF(); }, 1)
       .add(() => { if (heroN === '5') startFR(); }, 1.6);
   };
@@ -303,7 +303,7 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   ScrollTrigger.create({start: 0, end: 'max', onUpdate: s => {
     const y = s.scroll(), h = heroEl ? heroEl.offsetHeight : innerHeight;
     const open = document.body.classList.contains('menu-open');
-    nav.classList.toggle('hide', !open && s.direction === 1 && y > innerHeight * 0.7);
+    nav.classList.remove('hide');
     nav.classList.toggle('solid', !open && y > ((heroN === '4' || document.body.classList.contains('light-hero')) ? 60 : h - 90));
     nav.classList.toggle('top', y < 40);
     const ft = $('.foot'); const footIn = ft && ft.getBoundingClientRect().top < innerHeight * 0.85;
@@ -645,6 +645,18 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   /* stays.html#lagos opens with that city selected */
   if ($('.sfilter') && location.hash) { const fb = $('.sfilter button[data-f="' + location.hash.slice(1) + '"]'); if (fb) setTimeout(() => fb.click(), 50); }
   $$('.sgal-w').forEach(w => { const gl = w.querySelector('.sgal'), ds = w.querySelectorAll('.sdots i'); if (!gl || !ds.length) return; gl.addEventListener('scroll', () => { const k = Math.round(gl.scrollLeft / gl.clientWidth); ds.forEach((d, i) => d.classList.toggle('on', i === k)); }, {passive: true}); });
+  /* about: manifesto words fill in */
+  $$('.amtext').forEach(t => { t.innerHTML = t.textContent.split(' ').map(w => '<span class="aw">' + w + '</span>').join(' '); gsap.to(t.querySelectorAll('.aw'), {opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: {trigger: t, start: 'top 80%', end: 'bottom 45%', scrub: 0.6}}); });
+  $$('.ahbg img, .ami1 img, .ami2 img, .chimg img').forEach(im => gsap.fromTo(im, {yPercent: -8}, {yPercent: 0, ease: 'none', scrollTrigger: {trigger: im.parentNode, start: 'top bottom', end: 'bottom top', scrub: true}}));
+  $$('.ami1, .chimg, .tlimg, .alimg, .xcimg').forEach(f => gsap.from(f, {clipPath: 'inset(100% 0% 0% 0%)', duration: 1.4, ease: 'expo.out', scrollTrigger: {trigger: f, start: 'top 92%'}}));
+  if ($('.ahtx')) gsap.from('.ahtx > *', {y: 40, autoAlpha: 0, duration: 1.3, stagger: 0.1, ease: 'expo.out', delay: 0.15});
+  /* swipe tracks: progress line + arrows */
+  $$('.altrack').forEach(st => { const bar = st.parentNode.querySelector('.alprog i'); if (!bar) return; const upd = () => { const m = st.scrollWidth - st.clientWidth; bar.style.transform = 'scaleX(' + (m > 0 ? 0.12 + 0.88 * st.scrollLeft / m : 1) + ')'; }; st.addEventListener('scroll', upd, {passive: true}); upd(); });
+  $$('.xa').forEach(a => a.addEventListener('click', () => { const tr = a.closest('.xtrack-w').querySelector('.xtrack'), c = tr.querySelector('.xcard'); tr.scrollBy({left: (a.classList.contains('r') ? 1 : -1) * (c.offsetWidth + 20), behavior: 'smooth'}); }));
+  /* drag to scroll on desktop */
+  $$('.altrack, .xtrack').forEach(tr => { let d = false, sx = 0, sl = 0; tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; d = true; sx = e.clientX; sl = tr.scrollLeft; tr.style.scrollSnapType = 'none'; }); addEventListener('pointerup', () => { if (d) { d = false; tr.style.scrollSnapType = ''; } }); tr.addEventListener('pointermove', e => { if (d) tr.scrollLeft = sl - (e.clientX - sx); }); });
+  $$('.xpan').forEach(a => a.addEventListener('click', e => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); const y = t.getBoundingClientRect().top + scrollY - 100; if (lenis) lenis.scrollTo(y); else scrollTo({top: y, behavior: 'smooth'}); }));
+
   /* article: copy link */
   $$('.copylink').forEach(b => b.addEventListener('click', () => { const done = () => { b.classList.add('ok'); b.textContent = 'Link copied'; }; if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done(); }));
   /* menu: tapping any link closes it */
@@ -653,7 +665,7 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   /* experiences: city jump bar follows the scroll */
   if ($('.xjump')) {
     const js = $$('.xjump a');
-    $$('.xcity').forEach(sec => ScrollTrigger.create({trigger: sec, start: 'top 45%', end: 'bottom 45%', onToggle: self => { if (self.isActive) js.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + sec.id)); }}));
+    $$('.xcity, .xcity2').forEach(sec => ScrollTrigger.create({trigger: sec, start: 'top 45%', end: 'bottom 45%', onToggle: self => { if (self.isActive) js.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + sec.id)); }}));
     js.forEach(a => a.addEventListener('click', e => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); const y = t.getBoundingClientRect().top + scrollY - 100; if (lenis) lenis.scrollTo(y); else scrollTo({top: y, behavior: 'smooth'}); }));
   }
   $$('.xhero > img, .xdbg img, .arthero img').forEach(im => gsap.fromTo(im, {yPercent: -8}, {yPercent: 0, ease: 'none', scrollTrigger: {trigger: im.parentNode, start: 'top bottom', end: 'bottom top', scrub: true}}));

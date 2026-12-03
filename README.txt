@@ -24,4 +24,4 @@ PAGES
   waitlist.html                  Standalone waitlist page, for social media bio links
   404.html                       Page not found
 
-STILL TO DO BEFORE LAUNCH: see the checklist sent with this build.
+Fonts: Noto Serif Display and Hanken Grotesk (both free, Open Font License), stored in assets/fonts.
