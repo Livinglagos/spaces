@@ -2036,3 +2036,20 @@ body.font-b h1,body.font-b h2,body.font-b h3,body.font-b blockquote{font-feature
   .lgsec{padding:28px 0}
   .lgsec p,.lgsec li{font-size:16px}
 }
+
+.nav .links a{white-space:nowrap}
+.cform2{scroll-margin-top:70px}
+/* small laptops and tablets: the four links don't fit beside the centred logo, so use the menu button */
+@media (min-width:901px) and (max-width:1120px){
+  .nav .links{display:none}
+  .burger{display:inline-flex}
+  .nav .logo{grid-column:2}
+  .nav .right{grid-column:3;gap:14px}
+  .nav .wa{display:none}
+}
+/* v29 calmer type sizes on desktop (approved): manifesto, page titles, about hero */
+@media (min-width:761px){
+  .amtext{font-size:clamp(30px,3.4vw,54px);max-width:17em}
+  .phead h1{font-size:clamp(50px,7vw,116px)}
+  .ahtx h1{font-size:clamp(56px,8.6vw,140px)}
+}
