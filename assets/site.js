@@ -208,6 +208,9 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
     hero.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
     hero.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) { const d = dx < 0 ? 1 : -1; go((i + d + slides.length) % slides.length, d); } });
     bar(0); restart();
+    /* typing in the hero waitlist: hold the photo still until they're done */
+    hero.addEventListener('focusin', e => { if (e.target.matches('input')) clearInterval(timer); });
+    hero.addEventListener('focusout', e => { if (e.target.matches('input')) restart(); });
   }
 
   /* hero 5: giant wordmark that docks into the nav */
@@ -275,6 +278,14 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
       gsap.fromTo(im[n], {clipPath: 'inset(100% 0% 0% 0%)', scale: 1.3}, {clipPath: 'inset(0% 0% 0% 0%)', scale: 1.08, duration: 1.7, ease: 'expo.inOut'});
       i = n;
     }, 4400);
+  }
+
+  /* hero waitlist: while the field is in use, keep the hero text and form solid (the phone keyboard scrolls the page, which used to fade them) */
+  if (heroEl) {
+    heroEl.addEventListener('focusin', e => { if (e.target.matches('input')) document.body.classList.add('hero-typing'); });
+    /* after the keyboard closes, hand control back to the scroll only when they next scroll themselves, so nothing jumps */
+    const release = () => { if (!heroEl.contains(document.activeElement)) document.body.classList.remove('hero-typing'); };
+    heroEl.addEventListener('focusout', e => { if (e.target.matches('input')) setTimeout(() => { if (heroEl.contains(document.activeElement)) return; addEventListener('touchmove', release, {once: true, passive: true}); addEventListener('wheel', release, {once: true, passive: true}); }, 150); });
   }
 
   /* hero scroll-out */

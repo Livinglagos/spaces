@@ -2093,3 +2093,6 @@ body.font-b h1,body.font-b h2,body.font-b h3,body.font-b blockquote{font-feature
 .wl.done{border-color:transparent}
 @media (max-width:420px){.wl .thanks{font-size:14px;padding:0 18px}}
 .wl:not(.dark).err{border-color:#e9a27e}
+
+/* v32 keep the hero form solid while someone is typing in it */
+.hero-typing .hero .content{opacity:1!important;transform:none!important}
