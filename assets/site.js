@@ -1,6 +1,10 @@
 var CFG = window.SPACES_CONFIG || {};
 function waLink(t){ return 'https://wa.me/' + (CFG.whatsapp || '2349139400007') + '?text=' + encodeURIComponent(t); }
 function postForm(ep, data){
+  data.page = location.href.split('#')[0]; data.time = new Date().toISOString();
+  /* Google Sheets (Apps Script web app): it can't answer cross-site requests, so send it as plain text and treat delivery as success */
+  if (/script\.google\.com/.test(ep)) return fetch(ep, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data)});
+  /* Formspree and similar services: JSON in, JSON out */
   return fetch(ep, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(data)})
     .then(function(r){ if (!r.ok) throw new Error('bad'); return r; });
 }
@@ -14,10 +18,11 @@ function wl(f){
   if (!ep) { if (window.console) console.warn('Spaces: waitlist endpoint not set in config.js. Nothing was sent.'); f.classList.add('done'); return false; }
   f.classList.add('busy');
   postForm(ep, {email: email, source: location.pathname.split('/').pop() || 'index.html', form: 'waitlist'})
-    .then(function(){ f.classList.remove('busy'); f.classList.add('done'); })
+    .then(function(){ f.classList.remove('busy'); f.classList.add('done'); input.blur(); })
     .catch(function(){ f.classList.remove('busy'); f.classList.add('err'); f.querySelector('.ferr').textContent = 'Something went wrong. Please try again, or message us on WhatsApp.'; });
   return false;
 }
+document.addEventListener('input', function(e){ var f = e.target.closest && e.target.closest('form.wl'); if (f && f.classList.contains('err')) f.classList.remove('err'); });
 function enq(f){
   if (f.classList.contains('busy')) return false;
   var d = {}; [].forEach.call(f.elements, function(el){ if (el.name) d[el.name] = (el.value || '').trim(); });

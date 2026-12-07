@@ -17,6 +17,13 @@ ONE FILE TO EDIT: config.js
 Both forms send JSON with an "email" field (plus name, phone, topic, city, dates and
 message for enquiries), which works with Formspree and similar services.
 
+WAITLIST
+  Connected. Sign-ups go to the "Spaces Waitlist" Google Sheet in the livinglagosng@gmail.com
+  Google account (Waitlist tab). Repeat sign-ups from the same email are skipped.
+  To get an email when new people join: open the sheet, Tools > Notification settings.
+  To email the list later: File > Download > CSV, then import into Brevo (free).
+  The script behind it is google-sheet-script.js (for reference only, already installed).
+
 PAGES
   index.html                     Home
   about.html                     About

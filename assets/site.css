@@ -2053,3 +2053,43 @@ body.font-b h1,body.font-b h2,body.font-b h3,body.font-b blockquote{font-feature
   .phead h1{font-size:clamp(50px,7vw,116px)}
   .ahtx h1{font-size:clamp(56px,8.6vw,140px)}
 }
+/* v30 waitlist field: darker glass so typed email stays readable over photos, and no light autofill flash on iPhone */
+.wl:not(.dark){background:rgba(16,13,11,.42);border-color:rgba(242,240,235,.36)}
+.wl:not(.dark):focus-within{background:rgba(16,13,11,.66);border-color:rgba(242,240,235,.75)}
+.wl:not(.dark) input:-webkit-autofill,.wl:not(.dark) input:-webkit-autofill:hover,.wl:not(.dark) input:-webkit-autofill:focus{-webkit-text-fill-color:#f2f0eb;caret-color:#f2f0eb;-webkit-box-shadow:0 0 0 1000px #2b2520 inset;border-radius:999px;transition:background-color 9999s}
+.wl.dark input:-webkit-autofill,.wl.dark input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px #fff inset;border-radius:999px}
+/* values sentence without picture pills */
+
+/* v30 homepage FAQ */
+.hfaq{background:var(--paper,#e9e3d9);padding:clamp(100px,12vw,170px) 0}
+.hfin{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(40px,6vw,110px);align-items:start}
+.hfl{position:sticky;top:110px}
+.hfl h2{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.2vw,84px);letter-spacing:-.035em;line-height:1;margin:18px 0 20px}
+.hfl p{color:var(--soft);font-size:17px;line-height:1.6;max-width:24em;margin:0 0 28px}
+.fgrp + .fgrp{margin-top:34px}
+.fglab{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--rust,#b55a30);margin:0 0 12px 2px}
+.hfaq .faqs details{background:var(--snow)}
+.cfgr{min-width:0}
+@media (max-width:760px){
+  .hfaq{padding:84px 0}
+  .hfin{grid-template-columns:1fr;gap:34px}
+  .hfl{position:static}
+  .hfl h2{font-size:46px}
+  .hfl p{font-size:16px}
+  .fgrp + .fgrp{margin-top:28px}
+}
+/* v31 waitlist states: clear sending, clear success, errors that never overlap the fine print */
+.wl.err{border-color:#e9a27e;margin-bottom:30px;transition:margin .25s}
+.wl.dark.err{border-color:var(--rust)}
+.wl.dark .ferr{color:var(--rust)}
+.wl.busy button{opacity:1;color:transparent!important;position:relative}
+.wl.busy button::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid currentColor;border-color:var(--ink) var(--ink) transparent transparent;animation:wlspin .7s linear infinite}
+.wl.dark.busy button::after{border-color:var(--snow) var(--snow) transparent transparent}
+@keyframes wlspin{to{transform:rotate(360deg)}}
+.wl .thanks{gap:12px;font-weight:500;transform:scale(.97);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.wl.done .thanks{transform:none}
+.wl .thanks::before{content:'';flex:none;width:24px;height:24px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f0eb' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+.wl.dark .thanks::before{background-color:var(--snow);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318454b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")}
+.wl.done{border-color:transparent}
+@media (max-width:420px){.wl .thanks{font-size:14px;padding:0 18px}}
+.wl:not(.dark).err{border-color:#e9a27e}
