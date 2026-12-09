@@ -2151,3 +2151,7 @@ body.font-b h1,body.font-b h2,body.font-b h3,body.font-b blockquote{font-feature
   .sdet div{grid-template-columns:112px 1fr}
   .smore .btn{width:100%}
 }
+/* v36 peak-season pricing: the usual rate as quiet small text */
+.sdec.usual{color:#6b716f;font-size:13px;gap:0}
+.sdec.usual b{font-weight:500;margin:0 4px}
+.sfrow[hidden]{display:none!important}
