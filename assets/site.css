@@ -2096,3 +2096,58 @@ body.font-b h1,body.font-b h2,body.font-b h3,body.font-b blockquote{font-feature
 
 /* v32 keep the hero form solid while someone is typing in it */
 .hero-typing .hero .content{opacity:1!important;transform:none!important}
+
+/* v33 currency switcher (above the homes) */
+.cursw{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+.cbtns{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px}
+.cbtns button{min-width:40px;height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;transition:background .3s,color .3s}
+.cbtns button.on{background:var(--ink);color:var(--snow)}
+.homes .head .cursw{margin-top:22px}
+.sbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:34px}
+.sbar .sfilter{margin-top:0}
+@media (max-width:900px){.sbar{flex-direction:column;align-items:flex-start;gap:16px;margin-top:26px}.sbar .sfilter{align-self:stretch}}
+
+/* v34 socials in the mobile menu */
+.menu3 .msoc{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+.menu3 .msoc a{color:var(--soft)}
+
+/* v35 explore stays: many homes */
+.sfacets{display:flex;flex-direction:column;gap:12px;margin-top:clamp(36px,4vw,52px)}
+.sfrow{display:flex;gap:8px;flex-wrap:wrap}
+.sfrow button{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:background .3s,color .3s,border-color .3s}
+.sfrow button.on{background:var(--teal);color:var(--snow);border-color:var(--teal)}
+.sfsort{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.scount{font-size:14px;color:var(--soft)}
+.ssort{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.ssort select{height:38px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0 34px 0 14px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231b2222' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.pg-stays .slist{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(40px,4vw,56px) clamp(18px,2vw,28px);margin-top:clamp(30px,3vw,44px)}
+.home2 .sgal-w{aspect-ratio:4/4.6}
+.home2 .shead h3{font-size:clamp(26px,2.2vw,32px)}
+.home2 .price b{font-size:20px}
+.home2 .sfacts{font-size:14px;margin-top:10px}
+.samen{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.samen span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:rgba(24,69,75,.08);color:var(--teal)}
+.samen .more{background:transparent;border:1px solid var(--line);color:var(--soft)}
+.sdec{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px;color:var(--rust)}
+.sdec i{width:6px;height:6px;border-radius:50%;background:var(--rust);flex:none}
+.sdec b{font-weight:600}
+.home2 .sbtns{margin-top:18px}
+.sdet{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:10px;font-size:14px}
+.sdet[hidden]{display:none}
+.sdet div{display:grid;grid-template-columns:130px 1fr;gap:12px}
+.sdet dt{color:var(--soft)}.sdet dd{margin:0;color:var(--ink)}
+.sdlink{color:var(--teal);font-size:14px;text-decoration:none;margin-top:4px}
+.smore{display:flex;justify-content:center;margin-top:clamp(44px,5vw,64px)}
+.smore .btn{min-width:240px}
+@media (max-width:1100px){.pg-stays .slist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  .sfacets{gap:10px;margin-top:26px}
+  .sfrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * var(--gut));padding-right:var(--gut)}
+  .sfrow::-webkit-scrollbar{display:none}
+  .sfrow button{flex:none}
+  .pg-stays .slist{grid-template-columns:1fr;gap:48px}
+  .home2 .sgal-w{aspect-ratio:4/4.4}
+  .home2 .shead h3{font-size:30px}
+  .sdet div{grid-template-columns:112px 1fr}
+  .smore .btn{width:100%}
+}

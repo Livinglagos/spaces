@@ -280,6 +280,66 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
     }, 4400);
   }
 
+  /* explore stays: area and size filters, sort, show more, details */
+  (function () {
+    const list = $('.slist'); if (!list || !$('.home2')) return;
+    const homes = $$('.slist .stay'), st = {city: 'all', a: 'all', b: 'all', sort: 'rec', n: 12};
+    const bedOk = (b, v) => v === 'all' || (b !== '' && (v === '1-2' ? +b <= 2 : v === '3' ? +b === 3 : +b >= 4));
+    const apply = () => {
+      const vis = homes.filter(el => {
+        if (st.city !== 'all' && el.dataset.city !== st.city) return false;
+        if (el.classList.contains('home2')) return (st.a === 'all' || el.dataset.area === st.a) && bedOk(el.dataset.beds, st.b);
+        return st.a === 'all' && st.b === 'all';
+      });
+      const key = st.sort === 'lo' ? e => +e.dataset.price : st.sort === 'hi' ? e => -e.dataset.price : e => +e.dataset.order;
+      const hm = vis.filter(e => e.classList.contains('home2')).sort((x, y) => key(x) - key(y)), other = vis.filter(e => !e.classList.contains('home2'));
+      const all = hm.concat(other);
+      all.forEach(e => list.appendChild(e));
+      homes.forEach(e => e.classList.add('hide'));
+      all.slice(0, st.n).forEach(e => e.classList.remove('hide'));
+      $('.scount').textContent = hm.length ? 'Showing ' + Math.min(st.n, hm.length) + ' of ' + hm.length + ' home' + (hm.length === 1 ? '' : 's') : (other.length ? '' : 'No homes match. Try another area or size.');
+      $('.smore').style.display = all.length > st.n ? '' : 'none';
+      $('.sfacets').style.display = (st.city === 'abuja' || st.city === 'london') ? 'none' : '';
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    };
+    $$('.sfrow').forEach(row => row.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      st[row.dataset.k] = b.dataset[row.dataset.k]; st.n = 12; apply();
+    }));
+    $('#ssort').addEventListener('change', e => { st.sort = e.target.value; apply(); });
+    $('#smore').addEventListener('click', () => { st.n += 12; apply(); });
+    document.addEventListener('cityfilter', e => { st.city = e.detail; st.n = 12; apply(); });
+    list.addEventListener('click', e => {
+      const b = e.target.closest('.sdetb'); if (!b) return;
+      const d = b.closest('.sbody').querySelector('.sdet'), open = d.hidden;
+      d.hidden = !open; b.setAttribute('aria-expanded', open); b.textContent = open ? 'Hide details' : 'Details';
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    });
+    apply();
+  })();
+  /* currency switcher: naira prices with approximate dollar and pound equivalents (rates in config.js) */
+  (function () {
+    const R = (window.SPACES_CONFIG || {}).rates || {}, SW = $$('.cursw');
+    const items = $$('.price b, b.cv').filter(b => /^₦[\d,]+$/.test(b.textContent.trim())).map(b => {
+      const t = b.nextSibling && b.nextSibling.nodeType === 3 ? b.nextSibling : null;
+      return {b, t, ngn: +b.textContent.replace(/\D/g, ''), base: t ? t.textContent : ''};
+    });
+    if (!SW.length) return;
+    if (!items.length || !R.USD || !R.GBP) { SW.forEach(s => s.remove()); return; }
+    const SYM = {NGN: '₦', USD: '$', GBP: '£'};
+    const fmt = (n, c) => { if (c === 'NGN') return '₦' + n.toLocaleString('en-US'); const v = n / R[c]; return SYM[c] + (v >= 50 ? Math.round(v / 5) * 5 : Math.round(v)).toLocaleString('en-US'); };
+    const set = c => {
+      if (!SYM[c]) c = 'NGN';
+      items.forEach(x => { x.b.textContent = fmt(x.ngn, c); if (x.t && x.b.closest('.price')) x.t.textContent = x.base + (c === 'NGN' ? '' : ' (approx.)'); });
+      SW.forEach(s => s.querySelectorAll('button').forEach(b => { const on = b.dataset.c === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+      try { localStorage.setItem('spaces-cur', c); } catch (e) {}
+    };
+    SW.forEach(s => s.querySelectorAll('button').forEach(b => b.addEventListener('click', () => set(b.dataset.c))));
+    let saved = 'NGN'; try { saved = localStorage.getItem('spaces-cur') || 'NGN'; } catch (e) {}
+    set(saved);
+  })();
+
   /* hero waitlist: while the field is in use, keep the hero text and form solid (the phone keyboard scrolls the page, which used to fade them) */
   if (heroEl) {
     heroEl.addEventListener('focusin', e => { if (e.target.matches('input')) document.body.classList.add('hero-typing'); });
@@ -316,15 +376,18 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
 
   /* nav + mobile bar */
   const mbar = $('#mbar');
-  ScrollTrigger.create({start: 0, end: 'max', onUpdate: s => {
-    const y = s.scroll(), h = heroEl ? heroEl.offsetHeight : innerHeight;
+  const navState = y => {
+    const h = heroEl ? heroEl.offsetHeight : innerHeight;
     const open = document.body.classList.contains('menu-open');
     nav.classList.remove('hide');
     nav.classList.toggle('solid', !open && y > ((heroN === '4' || document.body.classList.contains('light-hero')) ? 60 : h - 90));
     nav.classList.toggle('top', y < 40);
     const ft = $('.foot'); const footIn = ft && ft.getBoundingClientRect().top < innerHeight * 0.85;
     if (mbar) mbar.classList.toggle('show', y > h * 0.6 && !footIn);
-  }});
+  };
+  ScrollTrigger.create({start: 0, end: 'max', onUpdate: s => navState(s.scroll())});
+  /* a refresh (e.g. after tapping a city filter) briefly measures from the top; put the nav back to match where the page really is */
+  ScrollTrigger.addEventListener('refresh', () => requestAnimationFrame(() => navState(scrollY)));
 
   /* generic reveals */
   /* page openers stay put: only the headline lines rise, everything else simply fades in place */
@@ -663,7 +726,8 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   $$('.sfilter button').forEach(b => b.addEventListener('click', () => {
     b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     const f = b.dataset.f;
-    $$('.stay').forEach(st => st.classList.toggle('hide', f !== 'all' && st.dataset.city !== f));
+    if ($('.home2')) document.dispatchEvent(new CustomEvent('cityfilter', {detail: f}));
+    else $$('.stay').forEach(st => st.classList.toggle('hide', f !== 'all' && st.dataset.city !== f));
     $$('.jgrid .jcard, .jlead .jcard').forEach(c => c.classList.toggle('hide', f !== 'all' && c.dataset.cat !== f));
     ScrollTrigger.refresh();
   }));

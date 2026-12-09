@@ -8,5 +8,9 @@ window.SPACES_CONFIG = {
   enquiryEndpoint: '',
   whatsapp: '2349139400007',
   /* true = count visits with Vercel Web Analytics (no cookies). Turn it on in the Vercel project's Analytics tab too. */
-  analytics: true
+  analytics: true,
+  /* Prices in dollars and pounds. Naira for 1 dollar and 1 pound, at the parallel (black) market rate.
+     Update these two numbers when the rate moves. The site rounds to the nearest 5 and marks them "approx."
+     Set 7 Dec 2026: $1 about 1,465 naira, 1 pound about 1,875 naira. */
+  rates: { USD: 1465, GBP: 1875 }
 };
