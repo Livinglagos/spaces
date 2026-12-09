@@ -799,7 +799,7 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
     $$('.sgal-w[data-photos]').forEach(w => {
       const gl = $('.sgal', w);
       gl.addEventListener('click', e => { const im = e.target.closest('img'); if (!im) return; open(w, +im.dataset.i || 0); });
-      const c = $('.scount', w); if (c) c.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open(w, Math.round(gl.scrollLeft / gl.clientWidth)); });
+      const c = $('.sphotos', w); if (c) c.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open(w, Math.round(gl.scrollLeft / gl.clientWidth)); });
     });
   }
   /* about: manifesto words fill in */

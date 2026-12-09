@@ -2174,9 +2174,9 @@ body.font-b h1,body.font-b h2,body.font-b h3,body.font-b blockquote{font-feature
 
 /* v38: see all photos */
 .home2 .sgal img{cursor:zoom-in}
-.scount{position:absolute;right:14px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;background:rgba(27,34,34,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--snow);font:500 13px/1 'Hanken Grotesk',sans-serif;padding:8px 12px 8px 10px;cursor:pointer}
-.scount svg{width:14px;height:14px}
-.scount:hover{background:rgba(27,34,34,.9)}
+.sphotos{position:absolute;right:14px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;background:rgba(27,34,34,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--snow);font:500 13px/1 'Hanken Grotesk',sans-serif;padding:8px 12px 8px 10px;cursor:pointer}
+.sphotos svg{width:14px;height:14px}
+.sphotos:hover{background:rgba(27,34,34,.9)}
 html.lbx-open,html.lbx-open body{overflow:hidden}
 .lbx{position:fixed;inset:0;z-index:300;background:#0d0f0f;color:var(--snow);display:flex;flex-direction:column}
 .lbx[hidden]{display:none}
