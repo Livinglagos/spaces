@@ -746,6 +746,62 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   const hashFilter = () => { if (!$('.sfilter') || !location.hash) return; const fb = $('.sfilter button[data-f="' + location.hash.slice(1) + '"]'); if (fb) setTimeout(() => fb.click(), 50); };
   hashFilter(); window.addEventListener('hashchange', hashFilter);
   $$('.sgal-w').forEach(w => { const gl = w.querySelector('.sgal'), ds = w.querySelectorAll('.sdots i'); if (!gl || !ds.length) return; gl.addEventListener('scroll', () => { const k = Math.round(gl.scrollLeft / gl.clientWidth); ds.forEach((d, i) => d.classList.toggle('on', i === k)); }, {passive: true}); });
+  /* stays: tap a card's photos to see them all, full screen */
+  if ($('.sgal-w[data-photos]')) {
+    const lb = document.createElement('div');
+    lb.className = 'lbx'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photos');
+    lb.innerHTML = '<div class="lbx-top"><div class="lbx-t"><b></b><span class="lbx-n"></span></div><button class="lbx-x" type="button" aria-label="Close photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      + '<div class="lbx-track"></div>'
+      + '<button class="lbx-a l" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="lbx-a r" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
+      + '<div class="lbx-bot"><div class="lbx-p"></div><a class="btn teal lbx-book" target="_blank" rel="noopener"></a></div>';
+    document.body.appendChild(lb);
+    const tr = $('.lbx-track', lb), cnt = $('.lbx-n', lb), ttl = $('.lbx-t b', lb), pr = $('.lbx-p', lb), bk = $('.lbx-book', lb);
+    let list = [], cur = 0, pushed = false, lastFocus = null;
+    const load = i => { for (let k = i - 1; k <= i + 2; k++) { const im = tr.children[k] && tr.children[k].firstChild; if (im && !im.src) im.src = im.dataset.src; } };
+    const show = i => { cur = Math.max(0, Math.min(list.length - 1, i)); cnt.textContent = (cur + 1) + ' / ' + list.length; load(cur); lb.classList.toggle('first', cur === 0); lb.classList.toggle('last', cur === list.length - 1); };
+    const go = (i, smooth) => { i = Math.max(0, Math.min(list.length - 1, i)); tr.scrollTo({left: i * tr.clientWidth, behavior: smooth ? 'smooth' : 'auto'}); show(i); };
+    let raf = 0;
+    tr.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== cur) show(i); }); }, {passive: true});
+    const close = fromPop => {
+      if (lb.hidden) return;
+      lb.hidden = true; document.documentElement.classList.remove('lbx-open'); document.body.style.overflow = ''; if (lenis) lenis.start();
+      tr.innerHTML = '';
+      if (pushed && !fromPop) { pushed = false; history.back(); } else pushed = false;
+      if (lastFocus) lastFocus.focus({preventScroll: true});
+    };
+    const open = (w, i) => {
+      const card = w.closest('.stay');
+      try { list = JSON.parse(w.dataset.photos); } catch (e) { return; }
+      if (!list.length) return;
+      const name = card ? $('h3', card).textContent : '';
+      ttl.textContent = name;
+      const p = card && $('.price', card); pr.innerHTML = p ? p.innerHTML : '';
+      const b = card && $('.sbtns .btn.teal', card);
+      if (b) { bk.href = b.href; bk.innerHTML = b.innerHTML; bk.style.display = ''; } else bk.style.display = 'none';
+      tr.innerHTML = list.map((src, k) => '<figure><img data-src="' + src + '" alt="' + name.replace(/"/g, '&quot;') + ', photo ' + (k + 1) + ' of ' + list.length + '" decoding="async"></figure>').join('');
+      lastFocus = document.activeElement;
+      lb.hidden = false; document.documentElement.classList.add('lbx-open'); document.body.style.overflow = 'hidden'; if (lenis) lenis.stop();
+      try { history.pushState({lbx: 1}, ''); pushed = true; } catch (e) {}
+      requestAnimationFrame(() => { go(i || 0, false); $('.lbx-x', lb).focus({preventScroll: true}); });
+    };
+    addEventListener('popstate', () => { if (!lb.hidden) close(true); });
+    $('.lbx-x', lb).addEventListener('click', () => close());
+    $('.lbx-a.l', lb).addEventListener('click', () => go(cur - 1, true));
+    $('.lbx-a.r', lb).addEventListener('click', () => go(cur + 1, true));
+    tr.addEventListener('click', e => { if (e.target === tr || e.target.tagName === 'FIGURE') close(); });
+    addEventListener('keydown', e => {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1, true); }
+    });
+    addEventListener('resize', () => { if (!lb.hidden) go(cur, false); });
+    $$('.sgal-w[data-photos]').forEach(w => {
+      const gl = $('.sgal', w);
+      gl.addEventListener('click', e => { const im = e.target.closest('img'); if (!im) return; open(w, +im.dataset.i || 0); });
+      const c = $('.scount', w); if (c) c.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open(w, Math.round(gl.scrollLeft / gl.clientWidth)); });
+    });
+  }
   /* about: manifesto words fill in */
   $$('.amtext').forEach(t => { t.innerHTML = t.textContent.split(' ').map(w => '<span class="aw">' + w + '</span>').join(' '); gsap.to(t.querySelectorAll('.aw'), {opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: {trigger: t, start: 'top 80%', end: 'bottom 45%', scrub: 0.6}}); });
   $$('.ahbg img, .ami1 img, .ami2 img, .chimg img').forEach(im => gsap.fromTo(im, {yPercent: -8}, {yPercent: 0, ease: 'none', scrollTrigger: {trigger: im.parentNode, start: 'top bottom', end: 'bottom top', scrub: true}}));
