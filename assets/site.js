@@ -318,24 +318,34 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
     });
     apply();
   })();
-  /* currency switcher: naira prices with approximate dollar and pound equivalents (rates in config.js) */
+  /* currency: one switch in the nav sets every price on the page (naira and pound listings convert both ways; rates in config.js) */
   (function () {
-    const R = (window.SPACES_CONFIG || {}).rates || {}, SW = $$('.cursw');
-    const items = $$('.price b, b.cv').filter(b => /^₦[\d,]+$/.test(b.textContent.trim())).map(b => {
-      const t = b.nextSibling && b.nextSibling.nodeType === 3 ? b.nextSibling : null;
-      return {b, t, ngn: +b.textContent.replace(/\D/g, ''), base: t ? t.textContent : ''};
-    });
+    const R = (window.SPACES_CONFIG || {}).rates || {}, SW = $$('.ncur, .cursw');
     if (!SW.length) return;
-    if (!items.length || !R.USD || !R.GBP) { SW.forEach(s => s.remove()); return; }
-    const SYM = {NGN: '₦', USD: '$', GBP: '£'};
-    const fmt = (n, c) => { if (c === 'NGN') return '₦' + n.toLocaleString('en-US'); const v = n / R[c]; return SYM[c] + (v >= 50 ? Math.round(v / 5) * 5 : Math.round(v)).toLocaleString('en-US'); };
+    if (!R.USD || !R.GBP) { SW.forEach(s => s.remove()); return; }
+    const SYM = {NGN: '₦', USD: '$', GBP: '£'}, FROM = {'₦': 'NGN', '£': 'GBP', '$': 'USD'};
+    const items = $$('.price b, b.cv').filter(b => /^[₦£$][\d,]+$/.test(b.textContent.trim())).map(b => {
+      const tx = b.textContent.trim(), t = b.nextSibling && b.nextSibling.nodeType === 3 ? b.nextSibling : null;
+      return {b, t, base: FROM[tx[0]], n: +tx.replace(/\D/g, ''), lab: t ? t.textContent : ''};
+    });
+    const conv = (x, c) => {
+      if (c === x.base) return SYM[c] + x.n.toLocaleString('en-US');
+      const ngn = x.base === 'NGN' ? x.n : x.n * R[x.base];
+      const v = c === 'NGN' ? ngn : ngn / R[c];
+      const r = c === 'NGN' ? Math.round(v / 5000) * 5000 : (v >= 50 ? Math.round(v / 5) * 5 : Math.round(v));
+      return SYM[c] + r.toLocaleString('en-US');
+    };
     const set = c => {
       if (!SYM[c]) c = 'NGN';
-      items.forEach(x => { x.b.textContent = fmt(x.ngn, c); if (x.t && x.b.closest('.price')) x.t.textContent = x.base + (c === 'NGN' ? '' : ' (approx.)'); });
+      items.forEach(x => { x.b.textContent = conv(x, c); if (x.t && x.b.closest('.price')) x.t.textContent = x.lab + (c === x.base ? '' : ' (approx.)'); });
       SW.forEach(s => s.querySelectorAll('button').forEach(b => { const on = b.dataset.c === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
       try { localStorage.setItem('spaces-cur', c); } catch (e) {}
     };
-    SW.forEach(s => s.querySelectorAll('button').forEach(b => b.addEventListener('click', () => set(b.dataset.c))));
+    SW.forEach(s => s.querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
+      if (s.classList.contains('m')) { e.stopPropagation(); if (!s.classList.contains('open')) { s.classList.add('open'); return; } s.classList.remove('open'); }
+      set(b.dataset.c);
+    })));
+    document.addEventListener('click', () => $$('.ncur.m.open').forEach(s => s.classList.remove('open')));
     let saved = 'NGN'; try { saved = localStorage.getItem('spaces-cur') || 'NGN'; } catch (e) {}
     set(saved);
   })();
