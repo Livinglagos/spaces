@@ -749,7 +749,7 @@ if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
   /* stays: tap a card's photos to see them all, full screen */
   if ($('.sgal-w[data-photos]')) {
     const lb = document.createElement('div');
-    lb.className = 'lbx'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photos');
+    lb.className = 'lbx'; lb.hidden = true; lb.setAttribute('data-lenis-prevent', ''); lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photos');
     lb.innerHTML = '<div class="lbx-top"><div class="lbx-t"><b></b><span class="lbx-n"></span></div><button class="lbx-x" type="button" aria-label="Close photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + '<div class="lbx-track"></div>'
       + '<button class="lbx-a l" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="lbx-a r" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
