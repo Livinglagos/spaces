@@ -17,7 +17,7 @@ function wl(f){
   var ep = CFG.waitlistEndpoint;
   if (!ep) { if (window.console) console.warn('Spaces: waitlist endpoint not set in config.js. Nothing was sent.'); f.classList.add('done'); return false; }
   f.classList.add('busy');
-  postForm(ep, {email: email, source: location.pathname.split('/').pop() || 'index.html', form: 'waitlist'})
+  postForm(ep, {email: email, source: location.pathname.split('/').pop() || 'home', form: 'waitlist'})
     .then(function(){ f.classList.remove('busy'); f.classList.add('done'); input.blur(); })
     .catch(function(){ f.classList.remove('busy'); f.classList.add('err'); f.querySelector('.ferr').textContent = 'Something went wrong. Please try again, or message us on WhatsApp.'; });
   return false;
